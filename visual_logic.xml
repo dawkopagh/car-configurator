@@ -1,0 +1,45 @@
+<xml xmlns="http://www.w3.org/1999/xhtml">
+  <tab name="Init" type="InitTab" active="false" scrollx="20" scrolly="19.999999999999886" scale="0.9"></tab>
+  <tab name="New Tab" type="CommonTab" active="true" scrollx="355.82421875" scrolly="196.4648437499999" scale="0.9">
+    <block xmlns="https://developers.google.com/blockly/xml" type="whenClicked" id=".Wsm6x?iDxv+)vX~Euwq" inline="false" x="-330" y="-90">
+      <mutation xmlns="http://www.w3.org/1999/xhtml" adveventoptions="false" enableifmissed="false" useid="false"></mutation>
+      <field name="X_RAY">FALSE</field>
+      <field name="DOUBLE_CLICK">FALSE</field>
+      <field name="LEFT_BUTTON">TRUE</field>
+      <field name="MIDDLE_BUTTON">TRUE</field>
+      <field name="RIGHT_BUTTON">TRUE</field>
+      <value name="VALUE">
+        <shadow type="objectList" id="C$c8vXca~dIrpf}9sCP@">
+          <field name="FIELDNAME">body_all</field>
+        </shadow>
+      </value>
+      <next>
+        <block type="setMaterialColor" id="kbgg%1q=|G4%Ut%`14S8">
+          <mutation xmlns="http://www.w3.org/1999/xhtml" flexcolinput="false" usecsscolor="false"></mutation>
+          <field name="MAT_COL_NAME">color</field>
+          <value name="MATERIAL">
+            <shadow type="materialList" id="if6_$MFT6;YA:J;~|/[T">
+              <field name="FIELDNAME">body_main</field>
+            </shadow>
+          </value>
+          <value name="R">
+            <shadow type="math_number" id="ys@k7T;(O;S][*:2rs~P">
+              <field name="NUM">255</field>
+            </shadow>
+          </value>
+          <value name="G">
+            <shadow type="math_number" id="1-(OrM%tzv4v{3I3TUa6">
+              <field name="NUM">255</field>
+            </shadow>
+          </value>
+          <value name="B">
+            <shadow type="math_number" id="qt;:QN5,__BUqO[X=k%i">
+              <field name="NUM">255</field>
+            </shadow>
+          </value>
+        </block>
+      </next>
+    </block>
+  </tab>
+  <editorsettings viewport-x="1018.8" viewport-y="37" viewport-w="691.2" viewport-h="496" viewport-hidden="false" toolbox-library-mode="false" toolbox-minimized-mode="false"></editorsettings>
+</xml>

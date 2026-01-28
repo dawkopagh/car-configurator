@@ -1,0 +1,149 @@
+\documentclass{sprawozdanie-agh}
+
+\usepackage[dvipsnames]{xcolor}  
+\definecolor{dkgreen}{rgb}{0,0.6,0}
+\definecolor{mauve}{rgb}{0.58,0,0.82}
+
+\usepackage[polish]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+
+\usepackage{listings}
+\usepackage{float}
+\usepackage{braket}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usepackage{amsmath}   
+\usepackage{graphicx}  
+\usepackage{booktabs}  
+\usepackage{multirow}  
+\usepackage{array}     
+
+\lstset{
+  frame=tb,
+  language=JavaScript,
+  aboveskip=3mm,
+  belowskip=3mm,
+  showstringspaces=false,
+  columns=flexible,
+  basicstyle=\small\ttfamily,
+  numbers=none,
+  numberstyle=\tiny\color{gray},
+  keywordstyle=\color{blue},
+  commentstyle=\color{dkgreen},
+  stringstyle=\color{mauve},
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=3
+}
+
+\begin{document}
+
+\przedmiot{Grafika Komputerowa i Wizualizacja}
+\tytul{Konfigurator Samochodowy 3D - Porsche 911 Turbo S}
+\podtytul{Raport z realizacji projektu przy użyciu Verge3D i Blender}
+\kierunek{Informatyka}
+\autor{Dawid Kopeć}
+\data{Kraków, 20 stycznia 2026}
+
+\stronatytulowa{}
+
+\section{Wprowadzenie}
+Celem projektu było stworzenie interaktywnej aplikacji webowej umożliwiającej konfigurację samochodu marki Porsche 911 Turbo S w czasie rzeczywistym. Aplikacja wykorzystuje technologię WebGL, co pozwala na uruchomienie jej bezpośrednio w przeglądarce internetowej bez konieczności instalowania dodatkowego oprogramowania. Projekt łączy modelowanie 3D (Blender) z programowaniem logiki interakcji (JavaScript, Verge3D).
+
+Główne funkcjonalności aplikacji to:
+\begin{itemize}
+    \item Interaktywny podgląd modelu 3D (obracanie, przybliżanie).
+    \item Zmiana koloru lakieru nadwozia.
+    \item Personalizacja wnętrza (kolory skóry, plastików, dywaników).
+    \item Wymiana modeli felg (wersja Standard vs Sport).
+    \item Otwieranie drzwi i podgląd szczegółów wnętrza.
+\end{itemize}
+
+\section{Realizacja Projektu}
+
+\subsection{Przygotowanie Modelu (Blender)}
+Model samochodu został przygotowany w środowisku Blender. Kluczowym etapem było odpowiednie nazewnictwo obiektów (np. \texttt{body\_main}, \texttt{door\_1}) oraz materiałów, co umożliwiło późniejsze sterowanie nimi z poziomu kodu JavaScript.
+
+Zdefiniowano zestawy materiałów PBR (Physically Based Rendering) dla lakieru, skóry, włókna węglowego i metali, aby zapewnić fotorealistyczny wygląd. Skonfigurowano również mapę oświetlenia (HDRI), aby uzyskać realistyczne odbicia na karoserii i szybach.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{uploaded_image_0_1768949625127.jpg}
+    \caption{Widok ogólny konfiguratora - interfejs użytkownika i model 3D (Biały lakier).}
+    \label{fig:view1}
+\end{figure}
+
+\subsection{Technologia Verge3D i JavaScript}
+Silnik Verge3D posłużył do eksportu sceny do formatu glTF oraz zapewnienia API do manipulacji sceną. Logika aplikacji została zaimplementowana w języku JavaScript w klasie \texttt{CarConfigurator}.
+
+\subsubsection{Zmiana Kolorów}
+System zmiany kolorów opiera się na wyszukiwaniu materiałów o zadanych nazwach i dynamicznej modyfikacji ich parametru \texttt{color} (RGB). Zaimplementowano algorytm "fuzzy matching", który radzi sobie z duplikatami materiałów tworzonymi automatycznie przez Blender (np. \texttt{body\_main.001}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{uploaded_image_4_1768949625127.jpg}
+    \caption{Zmiana koloru nadwozia na zielony. Widoczna poprawna obsługa cieni i odbić.}
+    \label{fig:view2}
+\end{figure}
+
+\subsubsection{System Wymiany Felg (Geometria)}
+Wymiana felg stanowiła wyzwanie, ponieważ wymagała podmiany całej geometrii, a nie tylko materiału. Zastosowano podejście polegające na załadowaniu obu zestawów kół do sceny i przełączaniu ich widoczności (\texttt{visible = true/false}).
+
+Kluczowy fragment kodu odpowiedzialny za "siłowe" ukrywanie wszystkich duplikatów kół (rozwiązanie problemu "duchów" geometrycznych):
+
+\begin{lstlisting}
+changeWheelSet(selectedId) {
+    for (const [id, objectNames] of Object.entries(this.WHEEL_SETS)) {
+        const isVisible = (id === selectedId);
+
+        // "Nuclear Option": Przeszukiwanie calej sceny w celu znalezienia
+        // wszystkich duplikatow obiektow o tej samej nazwie
+        this.app.scene.traverse((obj) => {
+            if (objectNames.includes(obj.name)) {
+                obj.visible = isVisible;
+            }
+        });
+    }
+}
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{.5\textwidth}
+      \centering
+      \includegraphics[width=.95\linewidth]{uploaded_image_2_1768949625127.jpg}
+      \caption{Felga Sportowa - detal.}
+    \end{subfigure}%
+    \begin{subfigure}{.5\textwidth}
+      \centering
+      \includegraphics[width=.95\linewidth]{uploaded_image_3_1768949625127.jpg}
+      \caption{Felga niestandardowa - wariant czarny.}
+    \end{subfigure}
+    \caption{Porównanie detali kół oraz układu hamulcowego.}
+    \label{fig:wheels}
+\end{figure}
+
+\section{Problemy i Rozwiązania}
+Podczas realizacji napotkano kilka istotnych problemów:
+
+1. \textbf{Brakujące interaktywne sterowanie kamerą:} Domyślne sterowanie Verge3D nie inicjalizowało się poprawnie dla tej sceny. 
+   \textbf{Rozwiązanie:} Zaimplementowano "fallback" w kodzie, który automatycznie centruje kamerę na obiekcie \texttt{body\_all} i wymusza utworzenie instancji \texttt{OrbitControls} w JavaScript, jeśli nie zostały wykryte.
+
+2. \textbf{Duplikaty geometrii ("Ghost Objects"):} Podczas zmiany kół jeden z modeli (\texttt{.004}) pozostawał widoczny mimo wyłączenia. Okazało się, że w scenie istniały ukryte duplikaty (\texttt{.003}, \texttt{.005}) powstałe podczas edycji w Blenderze.
+   \textbf{Rozwiązanie:} Usunięcie zbędnych kopii w Blenderze oraz implementacja pętli \texttt{traverse} w kodzie, która skanuje całą scenę i ukrywa wszystkie obiekty pasujące do nazwy, nie tylko pierwszy napotkany.
+
+3. \textbf{Brak odbić (Reflections):} Początkowo szyby i lakier wyglądały płasko.
+   \textbf{Rozwiązanie:} Dodanie mapy środowiskowej (HDRI) w Blenderze oraz implementacja dodatkowego oświetlenia sceny (Ambient + Directional Lights) w kodzie JS, aby zapewnić czytelność modelu niezależnie od eksportu.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{uploaded_image_1_1768949625127.jpg}
+    \caption{Widok wnętrza - konfiguracja kolorystyczna tapicerki oraz detali deski rozdzielczej.}
+    \label{fig:interior}
+\end{figure}
+
+\section{Wnioski}
+Projekt zakończył się sukcesem. Uzyskano w pełni funkcjonalny konfigurator, który działa płynnie w przeglądarce. Zastosowanie Verge3D pozwoliło na szybkie przeniesienie assetów z Blendera do WebGL, a własna logika JavaScript umożliwiła realizację zaawansowanych interakcji, których nie dałoby się uzyskać prostymi puzzlami logicznymi. Aplikacja jest gotowa do dalszego rozwoju, np. o dodanie animacji jazdy czy zmiany scenerii.
+
+\end{document}
